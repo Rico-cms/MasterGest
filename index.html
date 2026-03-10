@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Control | ÉduGest SaaS Bénin</title>
+    
+    <!-- Polices Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Scripts Externes -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pastelBlue: '#E0F2FE',
+                        pastelMint: '#ECFDF5',
+                        pastelPeach: '#FFF7ED',
+                        pastelRose: '#FFF1F2',
+                        pastelLavender: '#F5F3FF',
+                        navy: '#0F172A',
+                        accent: '#6366F1',
+                        success: '#059669',
+                        warning: '#D97706',
+                    },
+                    fontFamily: {
+                        head: ['Fraunces', 'serif'],
+                        body: ['DM Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #F8FAFC; color: #1E293B; }
+        h1, h2, h3, h4 { font-family: 'Fraunces', serif; color: #0F172A; }
+
+        .sidebar-item.active {
+            background-color: white;
+            color: #6366F1;
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.1);
+        }
+
+        .glass-ui {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .view-content.hidden { display: none; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .terminal-bg { background-color: #0F172A; font-family: 'monospace'; color: #10B981; border: 1px solid #1E293B; }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-[#F1F5F9] antialiased min-h-screen">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside class="w-72 bg-white border-r border-slate-200 flex flex-col hidden lg:flex">
+            <div class="p-8 flex items-center gap-3">
+                <div class="w-10 h-10 bg-accent rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                    <i data-lucide="shield-check" class="text-white w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-xl tracking-tight leading-none">Master<span class="text-accent">Gest</span></h1>
+                    <p class="text-[9px] text-slate-400 uppercase tracking-widest font-bold mt-1 italic">Cockpit Fondateur</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-6 space-y-1">
+                <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 ml-2">Pilotage SaaS</p>
+                
+                <button onclick="changeView('dashboard')" id="nav-dashboard" class="sidebar-item active w-full p-4 rounded-2xl flex items-center gap-4 transition-all">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                    <span class="text-sm font-bold">Vue d'ensemble</span>
+                </button>
+                
+                <button onclick="changeView('schools')" id="nav-schools" class="sidebar-item w-full p-4 rounded-2xl flex items-center gap-4 transition-all">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                    <span class="text-sm font-bold">Instances Client</span>
+                    <span class="ml-auto bg-slate-100 text-[10px] px-2 py-1 rounded-full text-slate-500 font-bold" id="badge-count">0</span>
+                </button>
+                
+                <button onclick="changeView('finances')" id="nav-finances" class="sidebar-item w-full p-4 rounded-2xl flex items-center gap-4 transition-all">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    <span class="text-sm font-bold">Revenus & Billing</span>
+                </button>
+
+                <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-10 mb-4 ml-2">Centre Opérationnel</p>
+
+                <button onclick="changeView('support')" id="nav-support" class="sidebar-item w-full p-4 rounded-2xl flex items-center gap-4 transition-all">
+                    <i data-lucide="headphones" class="w-5 h-5"></i>
+                    <span class="text-sm font-bold">Tickets Support</span>
+                </button>
+
+                <button onclick="changeView('system')" id="nav-system" class="sidebar-item w-full p-4 rounded-2xl flex items-center gap-4 transition-all">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
+                    <span class="text-sm font-bold">Santé Infrastructure</span>
+                </button>
+            </nav>
+
+            <div class="p-6 mt-auto">
+                <button onclick="openBroadcast()" class="w-full bg-navy text-white p-4 rounded-2xl flex items-center justify-center gap-3 font-bold text-xs shadow-xl hover:bg-accent transition-all">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    BROADCAST GLOBAL
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-1 flex flex-col overflow-y-auto bg-[#F8FAFC]">
+            
+            <!-- HEADER -->
+            <header class="h-20 bg-white border-b border-slate-100 sticky top-0 z-10 px-8 flex items-center justify-between">
+                <div class="flex items-center gap-4 flex-1">
+                    <div class="relative w-full max-w-md hidden md:block">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                        <input type="text" onkeyup="handleSearch(this)" placeholder="Rechercher une école, un fondateur, un ID..." class="w-full pl-12 pr-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl text-sm font-medium outline-none focus:border-accent transition-all">
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-full">
+                        <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                        <span class="text-[10px] font-black uppercase text-emerald-600 tracking-widest">SaaS Online</span>
+                    </div>
+                    <!-- Correction ici: openView -> changeView -->
+                    <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 cursor-pointer hover:bg-slate-100 transition-all" onclick="changeView('support')">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8 space-y-8 max-w-[1500px] mx-auto w-full">
+
+                <!-- VUE : DASHBOARD -->
+                <div id="v-dashboard" class="view-content fade-in space-y-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="glass-ui p-8 rounded-[2.5rem] bg-white">
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">MRR Actuel</p>
+                            <h3 class="text-3xl font-black text-navy" id="kpi-mrr">0 FCFA</h3>
+                        </div>
+                        <div class="glass-ui p-8 rounded-[2.5rem] bg-white">
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">LTV (Moyenne)</p>
+                            <h3 class="text-3xl font-black text-accent">1.2M FCFA</h3>
+                        </div>
+                        <div class="glass-ui p-8 rounded-[2.5rem] bg-white">
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Parc Actif</p>
+                            <h3 class="text-3xl font-black text-navy" id="kpi-schools">0</h3>
+                        </div>
+                        <div class="glass-ui p-8 rounded-[2.5rem] bg-white">
+                            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Churn Rate</p>
+                            <h3 class="text-3xl font-black text-emerald-500">0.0%</h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="glass-ui p-10 rounded-[3rem] bg-white">
+                            <h4 class="text-xl font-black mb-8 italic">Trajectoire des Revenus</h4>
+                            <div class="h-72"><canvas id="chart-growth"></canvas></div>
+                        </div>
+                        <div class="glass-ui p-10 rounded-[3rem] bg-white flex flex-col">
+                            <div class="flex justify-between items-center mb-6">
+                                <h4 class="text-xl font-black italic">Log Système Master</h4>
+                                <span class="text-[9px] bg-slate-100 px-3 py-1 rounded-full font-black uppercase tracking-widest">Temps Réel</span>
+                            </div>
+                            <div id="live-terminal" class="terminal-bg p-6 rounded-2xl flex-1 h-64 overflow-y-auto text-[11px] leading-relaxed custom-scrollbar">
+                                <!-- Logs injectés -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VUE : ÉCOLES -->
+                <div id="v-schools" class="view-content hidden fade-in space-y-8">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-3xl font-black text-navy">Gestion des <span class="text-accent italic">Instances</span></h2>
+                            <p class="text-sm text-slate-400 font-medium mt-1">Surveillance granulaire par établissement.</p>
+                        </div>
+                        <button onclick="openModal()" class="bg-accent text-white px-8 py-4 rounded-2xl font-black text-sm shadow-xl hover:scale-105 transition-all">
+                            + NOUVEL ONBOARDING
+                        </button>
+                    </div>
+                    <div id="schools-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Généré par JS -->
+                    </div>
+                </div>
+
+                <!-- VUE : FINANCES -->
+                <div id="v-finances" class="view-content hidden fade-in space-y-8">
+                    <h2 class="text-3xl font-black text-navy italic">Billing & <span class="text-emerald-600">Encaissements</span></h2>
+                    <div class="glass-ui p-8 rounded-[3rem] bg-white overflow-hidden">
+                        <table class="w-full text-left">
+                            <thead class="text-[10px] font-black uppercase text-slate-300 tracking-[0.3em] border-b border-slate-50">
+                                <tr>
+                                    <th class="py-5 px-4">Établissement</th>
+                                    <th class="py-5 px-4">Type de Contrat</th>
+                                    <th class="py-5 px-4">Dernier Paiement</th>
+                                    <th class="py-5 px-4 text-right">Montant Mensuel</th>
+                                    <th class="py-5 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finance-list" class="text-sm font-bold text-slate-600">
+                                <!-- Généré par JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- VUE : SUPPORT -->
+                <div id="v-support" class="view-content hidden fade-in space-y-8">
+                    <h2 class="text-3xl font-black text-navy italic">Poste de <span class="text-accent">Support</span></h2>
+                    <div id="support-list" class="grid grid-cols-1 gap-4 max-w-5xl">
+                        <!-- Tickets dynamiques -->
+                    </div>
+                </div>
+
+                <!-- VUE : SYSTÈME -->
+                <div id="v-system" class="view-content hidden fade-in space-y-12">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="glass-ui p-10 rounded-[3rem] bg-white border-t-8 border-emerald-500">
+                            <h4 class="text-xl font-black mb-6">Database Cluster</h4>
+                            <div class="space-y-4">
+                                <div class="flex justify-between text-xs font-bold"><span>Uptime</span><span class="text-emerald-600">99.99%</span></div>
+                                <div class="flex justify-between text-xs font-bold"><span>Connexions</span><span>1,242/5000</span></div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full w-[24%]"></div></div>
+                            </div>
+                        </div>
+                        <div class="glass-ui p-10 rounded-[3rem] bg-white border-t-8 border-accent">
+                            <h4 class="text-xl font-black mb-6">API Node Bénin</h4>
+                            <div class="space-y-4">
+                                <div class="flex justify-between text-xs font-bold"><span>Latence</span><span>34ms</span></div>
+                                <div class="flex justify-between text-xs font-bold"><span>Requests/min</span><span>4.5k</span></div>
+                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div class="bg-accent h-full w-[45%]"></div></div>
+                            </div>
+                        </div>
+                        <div class="glass-ui p-10 rounded-[3rem] bg-white border-t-8 border-indigo-200">
+                            <h4 class="text-xl font-black mb-6">Souveraineté 🇧🇯</h4>
+                            <p class="text-xs font-medium text-slate-400">Hébergement local certifié. Données chiffrées AES-256.</p>
+                            <div class="mt-4 flex gap-2">
+                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black rounded-md">SSL OK</span>
+                                <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black rounded-md">Loi Numérique OK</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL : ÉCOLE (INSPECTEUR) -->
+    <div id="modal-onboard" class="fixed inset-0 bg-navy/20 backdrop-blur-md z-[100] hidden items-center justify-center p-6">
+        <div class="bg-white w-full max-w-2xl rounded-[3rem] p-12 shadow-2xl relative overflow-hidden">
+            <button onclick="closeModal()" class="absolute top-8 right-8 text-slate-300 hover:text-navy text-2xl font-bold">✕</button>
+            
+            <h3 id="modal-title" class="text-3xl font-black text-navy mb-10 italic">Détails de <span class="text-accent italic">l'Instance</span></h3>
+            
+            <form id="form-school" class="space-y-6">
+                <input type="hidden" id="edit-id">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Établissement</label>
+                        <input type="text" id="in-name" required class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none font-bold">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Fondateur / Contact</label>
+                        <input type="text" id="in-founder" placeholder="M. / Mme ..." class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none font-bold">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Zone Bénin</label>
+                        <select id="in-city" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none font-bold">
+                            <option>Cotonou</option>
+                            <option>Abomey-Calavi</option>
+                            <option>Porto-Novo</option>
+                            <option>Parakou</option>
+                            <option>Bohicon</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Quota Licences</label>
+                        <input type="number" id="in-students" required min="1" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-4 outline-none font-bold">
+                    </div>
+                </div>
+                
+                <div id="inspector-only" class="hidden pt-6 space-y-4">
+                    <p class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Commandes Critiques</p>
+                    <div class="flex gap-4">
+                        <button type="button" onclick="actionSimulate('Backup DB', document.getElementById('in-name').value)" class="flex-1 py-3 bg-slate-100 rounded-xl text-[10px] font-black uppercase hover:bg-slate-200 transition-all">Générer Backup</button>
+                        <button type="button" onclick="actionSimulate('Reset Admin', document.getElementById('in-name').value)" class="flex-1 py-3 bg-slate-100 rounded-xl text-[10px] font-black uppercase hover:bg-slate-200 transition-all">Reset Password</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-navy text-white py-6 rounded-[2rem] font-black text-lg shadow-xl hover:bg-accent transition-all mt-8">
+                    SAUVEGARDER L'INSTANCE
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-navy text-white px-10 py-5 rounded-full font-black text-sm shadow-2xl translate-y-32 opacity-0 transition-all z-[300] flex items-center gap-2">
+        <span id="toast-text">Action effectuée</span> 🇧🇯
+    </div>
+
+    <script>
+        // --- ÉTAT DU SAAS ---
+        let schools = [
+            { id: 101, name: "Le Savoir", city: "Cotonou", founder: "M. Dossou", students: 150, status: "Actif", storage: "12%", logs: "34 req/h" },
+            { id: 102, name: "La Fontaine", city: "Porto-Novo", founder: "Mme Mensah", students: 450, status: "Actif", storage: "45%", logs: "120 req/h" },
+            { id: 103, name: "Institution Élite", city: "Abomey-Calavi", founder: "M. Bio", students: 250, status: "Essai", storage: "5%", logs: "12 req/h" }
+        ];
+
+        let tickets = [
+            { id: "TK-001", school: "Le Savoir", msg: "Alerte: DNS ne répond pas (Orange)", priority: "Urgent" },
+            { id: "TK-002", school: "Élite", msg: "Question facture Mobile Money", priority: "Basse" }
+        ];
+
+        // Helper pour éviter les erreurs textContent de null
+        const safeSetText = (id, text) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        };
+
+        // --- MOTEUR DE VUE ---
+        function changeView(viewId) {
+            const views = document.querySelectorAll('.view-content');
+            views.forEach(v => v.classList.add('hidden'));
+            
+            const targetView = document.getElementById(`v-${viewId}`);
+            if (targetView) targetView.classList.remove('hidden');
+            
+            document.querySelectorAll('.sidebar-item').forEach(btn => btn.classList.remove('active'));
+            const activeNav = document.getElementById(`nav-${viewId}`);
+            if (activeNav) activeNav.classList.add('active');
+
+            const titles = { 
+                dashboard: "Vue d'ensemble SaaS", 
+                schools: "Instances Clients", 
+                finances: "Billing & MRR", 
+                support: "Centre de Support", 
+                system: "Santé Cluster" 
+            };
+            safeSetText('view-title', titles[viewId] || "Master Control");
+            
+            if (viewId === 'logs') renderLogs();
+        }
+
+        // --- TERMINAL LOGS ---
+        function addLog(msg, type = "info") {
+            const term = document.getElementById('live-terminal');
+            if(!term) return;
+            const now = new Date();
+            const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            const color = type === "error" ? "text-red-400" : type === "success" ? "text-emerald-400" : "text-indigo-300";
+            
+            const line = document.createElement('div');
+            line.className = "mb-1 border-b border-white/5 pb-1";
+            line.innerHTML = `<span class="opacity-40 text-[9px]">[${time}]</span> <span class="font-bold">MASTER_SaaS:</span> <span class="${color}">${msg}</span>`;
+            term.prepend(line);
+        }
+
+        // --- REFRESH DES DONNÉES ---
+        function refreshData(filteredSchools = null) {
+            const dataToDisplay = filteredSchools || schools;
+            const activeSchools = dataToDisplay.filter(s => s.status !== "Suspendu");
+            const totalStudents = activeSchools.reduce((acc, s) => acc + s.students, 0);
+            const totalMRR = totalStudents * 10000;
+
+            safeSetText('kpi-mrr', totalMRR.toLocaleString() + ' FCFA');
+            safeSetText('kpi-schools', activeSchools.length);
+            safeSetText('badge-count', schools.length);
+            safeSetText('kpi-students', totalStudents.toLocaleString());
+
+            renderSchools(dataToDisplay);
+            renderFinances(dataToDisplay);
+            renderTickets();
+        }
+
+        function renderSchools(data) {
+            const grid = document.getElementById('schools-grid');
+            if (!grid) return;
+            grid.innerHTML = data.map(s => `
+                <div class="glass-ui p-8 rounded-[2.5rem] bg-white relative overflow-hidden group hover:shadow-2xl transition-all duration-500 fade-in">
+                    <div class="flex justify-between items-start mb-8">
+                        <div class="w-12 h-12 ${s.status === 'Actif' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-50 text-slate-400'} rounded-2xl flex items-center justify-center shadow-inner">
+                            <i data-lucide="${s.status === 'Actif' ? 'shield-check' : 'shield-off'}"></i>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="editSchool(${s.id})" class="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-accent transition-all"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+                            <button onclick="deleteSchool(${s.id})" class="w-9 h-9 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-red-500 transition-all"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </div>
+                    <h4 class="text-2xl font-black text-navy leading-none mb-2 truncate">${s.name}</h4>
+                    <div class="flex items-center gap-2 mb-6">
+                        <span class="text-[9px] font-black bg-slate-100 px-3 py-1 rounded-full uppercase tracking-widest text-slate-500">${s.city}</span>
+                        <span class="text-[9px] font-black uppercase text-accent">ID: 00${s.id}</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 mb-8 text-center">
+                        <div class="p-4 bg-slate-50 rounded-2xl">
+                            <p class="text-[9px] font-black text-slate-400 uppercase mb-2">Santé Node</p>
+                            <div class="flex items-center justify-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full ${s.status === 'Actif' ? 'bg-emerald-500' : 'bg-amber-400'} animate-pulse"></span>
+                                <p class="text-[11px] font-black">${s.status}</p>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-2xl">
+                            <p class="text-[9px] font-black text-slate-400 uppercase mb-2">Usage DB</p>
+                            <p class="text-[11px] font-black text-navy">${s.storage}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="toggleStatus(${s.id})" class="flex-1 py-3.5 rounded-xl font-black text-[9px] uppercase tracking-widest border border-slate-100 hover:bg-slate-50 transition-all">
+                            ${s.status === 'Actif' ? 'Suspendre' : 'Activer'}
+                        </button>
+                        <button onclick="actionSimulate('Instance Console', '${s.name}')" class="flex-1 bg-navy text-white py-3.5 rounded-xl font-black text-[9px] uppercase tracking-widest hover:bg-accent transition-all shadow-md">Master Access</button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderFinances(data) {
+            const list = document.getElementById('finance-list');
+            if (!list) return;
+            list.innerHTML = data.map(s => `
+                <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-all">
+                    <td class="py-6 px-4">
+                        <div class="font-black text-navy text-base">${s.name}</div>
+                        <div class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">${s.founder}</div>
+                    </td>
+                    <td class="py-6 px-4"><span class="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-[9px] font-black uppercase">Standard Élite</span></td>
+                    <td class="py-6 px-4 text-emerald-600 text-[10px] font-black">Réglé (Janv)</td>
+                    <td class="py-6 px-4 text-right font-black text-navy text-base">${(s.students * 10000).toLocaleString()} F</td>
+                    <td class="py-6 px-4 text-right">
+                        <button onclick="actionSimulate('Invoice Gen', '${s.name}')" class="p-2.5 bg-slate-50 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 transition-all"><i data-lucide="file-text" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderTickets() {
+            const list = document.getElementById('support-list');
+            if (!list) return;
+            list.innerHTML = tickets.map(t => `
+                <div class="glass-ui p-6 rounded-[2.5rem] bg-white flex items-center justify-between group border-2 border-transparent hover:border-accent transition-all fade-in">
+                    <div class="flex gap-6 items-center">
+                        <div class="w-12 h-12 ${t.priority === 'Urgent' ? 'bg-red-50 text-red-600' : 'bg-slate-50 text-slate-400'} rounded-2xl flex items-center justify-center font-black text-xs">
+                            ${t.id}
+                        </div>
+                        <div>
+                            <h5 class="text-lg font-black text-navy italic">${t.school}</h5>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5">${t.msg}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="px-4 py-1.5 rounded-full text-[9px] font-black uppercase ${t.priority === 'Urgent' ? 'bg-red-50 text-red-600' : 'bg-slate-50 text-slate-400'} tracking-widest">
+                            ${t.priority}
+                        </span>
+                        <button onclick="resolveTicket('${t.id}')" class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all shadow-sm">
+                            <i data-lucide="check" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- ACTIONS CRUD ---
+        function openModal() {
+            const modal = document.getElementById('modal-onboard');
+            if (!modal) return;
+            modal.classList.replace('hidden', 'flex');
+            document.getElementById('form-school').reset();
+            document.getElementById('edit-id').value = "";
+            document.getElementById('inspector-only').classList.add('hidden');
+            document.getElementById('modal-title').innerHTML = "Nouveau <span class='text-accent italic'>Déploiement</span>";
+            addLog("Initialisation tunnel onboarding", "info");
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal-onboard');
+            if (modal) modal.classList.replace('flex', 'hidden');
+        }
+
+        function editSchool(id) {
+            const s = schools.find(x => x.id === id);
+            if (!s) return;
+            openModal();
+            document.getElementById('modal-title').innerHTML = "Inspecteur <span class='text-accent italic'>" + s.name + "</span>";
+            document.getElementById('edit-id').value = s.id;
+            document.getElementById('in-name').value = s.name;
+            document.getElementById('in-city').value = s.city;
+            document.getElementById('in-students').value = s.students;
+            document.getElementById('in-founder').value = s.founder || "";
+            document.getElementById('inspector-only').classList.remove('hidden');
+            addLog(`Audit instance ID: ${s.id}`, "info");
+        }
+
+        function deleteSchool(id) {
+            if (!confirm("Décommissionner définitivement cette instance et libérer les serveurs ?")) return;
+            const s = schools.find(x => x.id === id);
+            schools = schools.filter(x => x.id !== id);
+            notify(`Instance ${s.name} libérée`);
+            addLog(`Destruction instance ${s.name}`, "error");
+            refreshData();
+        }
+
+        function toggleStatus(id) {
+            const s = schools.find(x => x.id === id);
+            s.status = s.status === "Actif" ? "Suspendu" : "Actif";
+            notify(`Instance ${s.name} : ${s.status}`);
+            addLog(`MAJ Statut : ${s.name} -> ${s.status}`, "warning");
+            refreshData();
+        }
+
+        function resolveTicket(id) {
+            tickets = tickets.filter(t => t.id !== id);
+            notify("Ticket support résolu");
+            addLog(`Ticket ${id} résolu`, "success");
+            refreshData();
+        }
+
+        function actionSimulate(action, target) {
+            notify(`${action} pour ${target}...`);
+            addLog(`${action} exécuté sur ${target}`, "success");
+        }
+
+        // --- FORMULAIRE ---
+        document.getElementById('form-school').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('in-name').value;
+            const city = document.getElementById('in-city').value;
+            const students = parseInt(document.getElementById('in-students').value);
+            const founder = document.getElementById('in-founder').value;
+
+            if (id) {
+                const s = schools.find(x => x.id == id);
+                if (s) {
+                    s.name = name; s.city = city; s.students = students; s.founder = founder;
+                    addLog(`Config mise à jour pour ${name}`, "success");
+                }
+            } else {
+                const newId = 100 + schools.length + 1;
+                schools.push({ id: newId, name, city, students, founder, status: "Actif", storage: "1%", logs: "Initialisé" });
+                addLog(`Provisionnement Node ${name} réussi`, "success");
+            }
+            closeModal();
+            refreshData();
+            notify("Cluster synchronisé");
+        });
+
+        // --- RECHERCHE ---
+        function handleSearch(input) {
+            const query = input.value.toLowerCase().trim();
+            if (query === "") {
+                refreshData();
+                return;
+            }
+            const filtered = schools.filter(s => 
+                s.name.toLowerCase().includes(query) || 
+                s.city.toLowerCase().includes(query) || 
+                String(s.id).includes(query) ||
+                (s.founder && s.founder.toLowerCase().includes(query))
+            );
+            refreshData(filtered);
+        }
+
+        // --- UTILITAIRES ---
+        function notify(msg) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            if (!toast || !toastText) return;
+            
+            toastText.textContent = msg;
+            toast.classList.replace('translate-y-32', 'translate-y-0');
+            toast.classList.replace('opacity-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.replace('translate-y-0', 'translate-y-32');
+                toast.classList.replace('opacity-100', 'opacity-0');
+            }, 3000);
+        }
+
+        function openBroadcast() {
+            const msg = prompt("Message global pour toutes les instances clientes :");
+            if(msg) {
+                notify("Communiqué diffusé 🚀");
+                addLog(`BROADCAST : "${msg}"`, "info");
+            }
+        }
+
+        // --- GRAPHIQUES ---
+        function initCharts() {
+            const ctxG = document.getElementById('chart-growth');
+            if (ctxG) {
+                new Chart(ctxG.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Sept', 'Oct', 'Nov', 'Déc', 'Jan', 'Fév'],
+                        datasets: [{ label: 'Revenus', data: [1.2, 2.5, 4.8, 6.2, 9.8, 12.4], borderColor: '#6366F1', borderWidth: 5, tension: 0.4, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.05)', pointRadius: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false }, ticks: { font: { weight: 'bold' }, color: '#94a3b8' } } } }
+                });
+            }
+        }
+
+        // --- DÉMARRAGE ---
+        window.onload = function() {
+            // Initialisation des icônes
+            lucide.createIcons();
+            
+            // Initialisation UI
+            refreshData();
+            initCharts();
+            
+            // Logs de bienvenue
+            addLog("Système Master initialisé avec succès.", "success");
+            addLog("Node-Alpha-Bénin : Opérationnel.", "info");
+        };
+    </script>
+</body>
+</html>
